@@ -15,10 +15,11 @@ An in-browser video annotation tool developed by [ANU CVML](https://github.com/a
 1. [Vue3](https://v3.vuejs.org/) JavaScript framework
 2. [Vue Router](https://router.vuejs.org/) Router for Vue
 3. [Pinia](https://github.com/vuejs/pinia/) Store for Vue
-4. [Quasar](https://quasar.dev/) Component framework. [UMD](https://quasar.dev/start/umd) mode.
-5. [JSZip](https://stuk.github.io/jszip/) Exporting and importing zip file
-6. [Monaco Editor](https://microsoft.github.io/monaco-editor/) Editor for configuration
-7. [Mp4box](https://github.com/gpac/mp4box.js) MP4 demux.
+4. [Quasar](https://quasar.dev/) Component framework.
+5. [VueUse](https://vueuse.org/) `useFavicon`.
+6. [JSZip](https://stuk.github.io/jszip/) Exporting and importing zip file
+7. [Monaco Editor](https://microsoft.github.io/monaco-editor/) Editor for configuration
+8. [Mp4box](https://github.com/gpac/mp4box.js) MP4 demux.
 
 ### Tools
 
