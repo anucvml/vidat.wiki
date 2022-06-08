@@ -53,7 +53,7 @@ Move everthing to a `WebWorker`.
 
 The mp4 file is only a container, it consists of several different boxes. The `moov` box contains all the meta information, tracks, etc. The demultiplexer won't work until the `moov` box is detected. Unfortunately, the `moov` box is normally located at the end of the file, therefore, the caching process needs to wait for a long time (depending on the size of the video) before start. This is extremely wasting time especially when the video server has low bandwidth. 
 
-Inspired by the implementation of the native `video` element, we try to probe the `moov` box from both two sides.
+Inspired by the [implementation of the native `video` element](https://stackoverflow.com/questions/16330575/how-html5-video-handle-video-with-moov-atom-at-the-end), we try to probe the `moov` box from both two sides.
 
 ![Probe Moov](https://raw.githubusercontent.com/anucvml/vidat/main/doc/img/probe-moov.svg)
 
