@@ -49,7 +49,7 @@ This is inspired by [JavaScript: Extract video frames reliably](https://stackove
 
 Move everthing to a `WebWorker`.
 
-#### The `moov` box is not always located at the start of the file
+#### The `moov` box is **not** always located at the start of the file
 
 The mp4 file is only a container, it consists of several different boxes. The `moov` box contains all the meta information, tracks, etc. The demultiplexer won't work until the `moov` box is detected. Unfortunately, the `moov` box is normally located at the end of the file, therefore, the caching process needs to wait for a long time (depending on the size of the video) before start. This is extremely wasting time especially when the video server has low bandwidth. 
 
@@ -57,11 +57,11 @@ Inspired by the [implementation of the native `video` element](https://stackover
 
 ![Probe Moov](https://raw.githubusercontent.com/anucvml/vidat/main/doc/img/probe-moov.svg)
 
-This mechanism is illustrated in the figure above. To obtain a part of the video, the video server needs to support `HTTP Range`. And once the `moov` box is detected, the loader will download all the left parts. The `probeUnit` is obviously a experience value, which is `512 * 1024` in our implementation.
+This mechanism is illustrated in the figure above. To obtain a part of the video, the video server needs to support `HTTP Range`. And once the `moov` box is detected, the loader will download all the rest parts. The `probeUnit` is obviously an empirical value, which is `512 * 1024` in our implementation.
 
 #### Unused frames
 
-During frame decoding, all the frames are obtained, but we only save some of them according to the user-specified `fps`. This might lead to some efficiency issue; however, it is fast enough for me to ignore it. Besides, seeking to noncontinuous time might lead to other performance issues.
+During frame decoding, all the frames are obtained, but we only save some of them according to the user-specified `fps`. This might lead to some efficiency issue; however, it is fast enough for me to ignore it. Besides that, seeking to noncontinuous time might lead to other performance issues.
 
 #### Compatibility
 
