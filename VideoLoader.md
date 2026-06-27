@@ -73,3 +73,42 @@ Some of the features used in Version 2 did not come up until recent years, there
 - [OffscreenCanvas](https://caniuse.com/offscreencanvas)
 
 Apart from that, due to `MP4Box.js` is used to demux the video, V2 only supports what `MP4Box.js` supports (i.e. mp4 files **only**, with h264/h265/vp8/vp9/etc. codecs). You may need to refer their [repo](https://github.com/gpac/mp4box.js) for more details.
+
+## V3
+
+### Background
+
+V3 keeps the same idea as V2 — demux with a library, decode with `WebCodecs` — but replaces `MP4Box.js` with [`Mediabunny`](https://github.com/Vanilagy/mediabunny), a modern, actively maintained, zero-dependency media toolkit built specifically around the WebCodecs API. It also changes the caching model: instead of pre-extracting *every* frame up front, V3 decodes frames **on demand by timestamp** and keeps a bounded cache. This removes the two biggest pain points of V1/V2 — slow/blocking full extraction and unbounded memory — while supporting far more container formats.
+
+Everything runs inside a `WebWorker`, and decoded frames are transferred back to the main thread as zero-copy `ImageBitmap`s.
+
+### Steps
+
+1. Open the video with Mediabunny's `Input`:
+   - local files (`input[type="file"]`) are read with `BlobSource`;
+   - remote URLs are read with `UrlSource`, which uses ranged / on-demand requests when the server supports `HTTP Range`.
+2. Get the primary video track and its meta information (`getDisplayWidth`/`getDisplayHeight`, `computeDuration`, `getFirstTimestamp`, and `computePacketStats` for the average frame rate).
+3. Probe `track.canDecode()`. If the current browser cannot decode the codec, fail fast with a clear message (instead of silently hanging).
+4. Create a `VideoSampleSink`. To get the frame at index `i`, request the sample at timestamp `firstTimestamp + i / fps`; the sink internally seeks to the nearest keyframe and decodes forward. The decoded `VideoSample` is turned into an `ImageBitmap` and stored in `cachedFrameList`.
+
+### Notes
+
+#### On-demand decoding & bounded cache
+
+Frames are only decoded when they are needed (the two on-screen frames, and keyframes during export). Decoded frames are kept in a small **LRU** cache rather than the whole video, so memory stays bounded and long videos no longer block on a full up-front extraction. There is no separate priority/backend queue anymore — "request the frame you need" replaces it.
+
+#### Variable frame rate (VFR)
+
+Because frames are retrieved **by timestamp** on a fixed `fps` resampling grid (`time = firstTimestamp + index / fps`) rather than by counting decoded frames, V3 maps frame indices to the correct moments even for variable-frame-rate videos. The `firstTimestamp` offset also handles streams whose first presentation timestamp is not zero.
+
+#### No `moov` probing needed
+
+The two-sided `moov` probing hack from V2 is gone. `UrlSource` performs ranged reads through Mediabunny directly, so a `moov` box at the end of the file no longer forces a long wait (as long as the server supports `HTTP Range`; otherwise the browser simply fetches more of the file).
+
+#### Container support
+
+V3 can demux many more containers than V2 — MP4/`ISOBMFF`, MOV, MKV/Matroska, WebM and MPEG-TS, among others. See the Mediabunny [supported formats](https://mediabunny.dev/guide/supported-formats-and-codecs) for the full list.
+
+#### Compatibility
+
+V3 relies on the same modern APIs as V2 (`WebWorker`, `VideoDecoder`, `EncodedVideoChunk`, `OffscreenCanvas`) and, just like V2, the **codec** must be decodable by the current browser's WebCodecs implementation. For example, AV1 on Safari requires a hardware decoder, and HEVC support is limited outside Apple platforms. When a codec is not decodable, `auto` falls back to the next loader and, if all fail, reports a clear error.
